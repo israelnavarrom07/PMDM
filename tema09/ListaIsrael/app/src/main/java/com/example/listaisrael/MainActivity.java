@@ -13,6 +13,10 @@ import androidx.recyclerview.widget.DividerItemDecoration;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.android.volley.Request;
+import com.android.volley.toolbox.JsonArrayRequest;
+import com.android.volley.toolbox.Volley;
+
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -24,6 +28,9 @@ import java.io.InputStreamReader;
 import java.util.ArrayList;
 
 public class MainActivity extends AppCompatActivity {
+
+    private static final String URL_LISTAR = "http://10.0.2.2/api/listar.php";
+
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -58,6 +65,23 @@ public class MainActivity extends AppCompatActivity {
         rvLista.addItemDecoration(
                 new DividerItemDecoration(this, DividerItemDecoration.VERTICAL));
         rvLista.setAdapter(new AdaptadorFreestylers(freestylers));
+
+        // En onCreate, después de crear el adaptador
+        cola = Volley.newRequestQueue(this);
+        cargarPeliculas();
+
+        private void cargarPeliculas() {
+            JsonArrayRequest peticion = new JsonArrayRequest(
+                    Request.Method.GET, URL_LISTAR, null,
+                    respuesta -> {
+                        // TODO: llama a rellenarLista(respuesta)
+                    },
+                    error -> {
+                        // TODO: Log.e(…) y un Toast
+                    });
+            cola.add(peticion);
+        }
+
     }
 
     private String leerRaw(int recurso) throws IOException {
@@ -71,4 +95,5 @@ public class MainActivity extends AppCompatActivity {
         lector.close();
         return texto.toString();
     }
+
 }
