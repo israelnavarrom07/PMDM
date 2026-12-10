@@ -14,6 +14,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.android.volley.Request;
+import com.android.volley.RequestQueue;
 import com.android.volley.toolbox.JsonArrayRequest;
 import com.android.volley.toolbox.Volley;
 
@@ -67,21 +68,20 @@ public class MainActivity extends AppCompatActivity {
         rvLista.setAdapter(new AdaptadorFreestylers(freestylers));
 
         // En onCreate, después de crear el adaptador
-        cola = Volley.newRequestQueue(this);
-        cargarPeliculas();
+        RequestQueue cola = Volley.newRequestQueue(this);
+        cargarFreestyles();
 
-        private void cargarPeliculas() {
-            JsonArrayRequest peticion = new JsonArrayRequest(
-                    Request.Method.GET, URL_LISTAR, null,
-                    respuesta -> {
-                        // TODO: llama a rellenarLista(respuesta)
-                    },
-                    error -> {
-                        // TODO: Log.e(…) y un Toast
-                    });
-            cola.add(peticion);
-        }
-
+    }
+    private void cargarFreestyles() {
+        JsonArrayRequest peticion = new JsonArrayRequest(
+                Request.Method.GET, URL_LISTAR, null,
+                respuesta -> {
+                    // TODO: llama a rellenarLista(respuesta)
+                },
+                error -> {
+                    // TODO: Log.e(…) y un Toast
+                });
+        cola.add(peticion);
     }
 
     private String leerRaw(int recurso) throws IOException {
