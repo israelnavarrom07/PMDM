@@ -5,7 +5,7 @@ public class Freestyler {
     private String resultado;
     private String imagen;
     private final int id;
-    public Freestyler(int nombre, String resultado, String imagen, String id) {
+    public Freestyler(String nombre, String resultado, String imagen, int id) {
         this.nombre = nombre;
         this.resultado = resultado;
         this.imagen = imagen;

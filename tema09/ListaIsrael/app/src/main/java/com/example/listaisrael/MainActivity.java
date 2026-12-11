@@ -69,10 +69,9 @@ public class MainActivity extends AppCompatActivity {
             for (int i = 0; i < array.length(); i++) {
                 JSONObject objeto = array.getJSONObject(i);
                 freestylers.add(new Freestyler(
-                        objeto.getInt("id"),
                         objeto.getString("nombre"),
                         objeto.getString("resultado"),
-                        objeto.getString("imagen")));
+                        objeto.getString("imagen"),objeto.getInt("id")));
             }
         } catch (JSONException e) {
             Log.e("MainActivity", "Error al leer el JSON", e);
