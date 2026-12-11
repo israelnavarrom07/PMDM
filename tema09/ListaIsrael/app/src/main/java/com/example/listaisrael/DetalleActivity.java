@@ -3,6 +3,7 @@ package com.example.listaisrael;
 import android.net.Uri;
 import android.os.Bundle;
 import android.util.Log;
+import android.view.View;
 import android.widget.ImageView;
 import android.widget.TextView;
 
@@ -60,7 +61,15 @@ public class DetalleActivity extends AppCompatActivity {
         JsonObjectRequest peticion = new JsonObjectRequest(
                 Request.Method.GET, url, null,
                 respuesta -> mostrarFreestyler(respuesta),
-                error -> Log.e("DetalleActivity", "Error de red", error));
+                error -> {
+                    Log.e("DetalleActivity", "Error de red", error);
+                    if (error.networkResponse != null && error.networkResponse.statusCode == 404) {
+                        tvMensaje.setText("Este freestyler ya no está en el servidor");
+                    } else {
+                        tvMensaje.setText("No se ha podido conectar con el servidor");
+                    }
+                    tvMensaje.setVisibility(View.VISIBLE);
+                });
         cola.add(peticion);
     }
 
