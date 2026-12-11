@@ -22,16 +22,15 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
-import java.io.BufferedReader;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.InputStreamReader;
 import java.util.ArrayList;
 
 public class MainActivity extends AppCompatActivity {
 
     private static final String URL_LISTAR = "http://10.0.2.2/api/listar.php";
 
+    private RequestQueue cola;
+    private final ArrayList<Freestyler> freestylers = new ArrayList<>();
+    private AdaptadorFreestylers adaptador;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -44,10 +43,29 @@ public class MainActivity extends AppCompatActivity {
             return insets;
         });
 
-        // 1. Los datos: se leen de res/raw/datos.json
-        ArrayList<Freestyler> freestylers = new ArrayList<>();
+        RecyclerView rvLista = findViewById(R.id.rvLista);
+        rvLista.setLayoutManager(new LinearLayoutManager(this));
+        rvLista.addItemDecoration(
+                new DividerItemDecoration(this, DividerItemDecoration.VERTICAL));
+        adaptador = new AdaptadorFreestylers(freestylers);
+        rvLista.setAdapter(adaptador);
+
+        cola = Volley.newRequestQueue(this);
+        cargarFreestylers();
+    }
+
+    private void cargarFreestylers() {
+        JsonArrayRequest peticion = new JsonArrayRequest(
+                Request.Method.GET, URL_LISTAR, null,
+                respuesta -> rellenarLista(respuesta),
+                error -> {
+                });
+        cola.add(peticion);
+    }
+
+    private void rellenarLista(JSONArray array) {
+        freestylers.clear();
         try {
-            JSONArray array = new JSONArray(leerRaw(R.raw.datos));
             for (int i = 0; i < array.length(); i++) {
                 JSONObject objeto = array.getJSONObject(i);
                 freestylers.add(new Freestyler(
@@ -55,45 +73,10 @@ public class MainActivity extends AppCompatActivity {
                         objeto.getString("resultado"),
                         objeto.getString("imagen")));
             }
-        } catch (IOException | JSONException e) {
-            Toast.makeText(this, "No se pudo leer datos.json", Toast.LENGTH_LONG).show();
-            Log.e("MainActivity", "Error al leer datos.json", e);
+        } catch (JSONException e) {
+            Log.e("MainActivity", "Error al leer el JSON", e);
+            Toast.makeText(this, "No se pudieron leer los datos", Toast.LENGTH_LONG).show();
         }
-
-        // 2. La lista: cómo se colocan las filas y quién las pinta
-        RecyclerView rvLista = findViewById(R.id.rvLista);
-        rvLista.setLayoutManager(new LinearLayoutManager(this));
-        rvLista.addItemDecoration(
-                new DividerItemDecoration(this, DividerItemDecoration.VERTICAL));
-        rvLista.setAdapter(new AdaptadorFreestylers(freestylers));
-
-        // En onCreate, después de crear el adaptador
-        RequestQueue cola = Volley.newRequestQueue(this);
-        cargarFreestyles();
-
+        adaptador.notifyDataSetChanged();
     }
-    private void cargarFreestyles() {
-        JsonArrayRequest peticion = new JsonArrayRequest(
-                Request.Method.GET, URL_LISTAR, null,
-                respuesta -> {
-                    // TODO: llama a rellenarLista(respuesta)
-                },
-                error -> {
-                    // TODO: Log.e(…) y un Toast
-                });
-        cola.add(peticion);
-    }
-
-    private String leerRaw(int recurso) throws IOException {
-        InputStream is = getResources().openRawResource(recurso);
-        BufferedReader lector = new BufferedReader(new InputStreamReader(is));
-        StringBuilder texto = new StringBuilder();
-        String linea;
-        while ((linea = lector.readLine()) != null) {
-            texto.append(linea);
-        }
-        lector.close();
-        return texto.toString();
-    }
-
 }
