@@ -4,11 +4,12 @@ public class Freestyler {
     private String nombre;
     private String resultado;
     private String imagen;
-
-    public Freestyler(String nombre, String resultado, String imagen) {
+    private final int id;
+    public Freestyler(int nombre, String resultado, String imagen, String id) {
         this.nombre = nombre;
         this.resultado = resultado;
         this.imagen = imagen;
+        this.id = id;
     }
 
     public String getNombre() {
@@ -21,5 +22,9 @@ public class Freestyler {
 
     public String getImagen() {
         return imagen;
+    }
+
+    public int getId() {
+        return id;
     }
 }

@@ -1,5 +1,6 @@
 package com.example.listaisrael;
 
+import android.content.Intent;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -51,6 +52,12 @@ public class AdaptadorFreestylers
         holder.tvTitulo.setText(freestyler.getNombre());
         holder.tvSubtitulo.setText(freestyler.getResultado());
         Glide.with(holder.itemView).load(freestyler.getImagen()).into(holder.ivImagen);
+
+        holder.itemView.setOnClickListener(v -> {
+            Intent intent = new Intent(v.getContext(), DetalleActivity.class);
+            intent.putExtra(DetalleActivity.EXTRA_ID, freestyler.getId());
+            v.getContext().startActivity(intent);
+        });
 
         // Al tocar la fila, un Toast con su título
         holder.itemView.setOnClickListener(v ->
