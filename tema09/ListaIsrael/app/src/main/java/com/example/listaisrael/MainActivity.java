@@ -24,13 +24,10 @@ import org.json.JSONObject;
 
 import java.util.ArrayList;
 
-import android.view.View;
-import com.google.android.material.progressindicator.CircularProgressIndicator;
-
 public class MainActivity extends AppCompatActivity {
 
     private static final String URL_LISTAR = "http://10.0.2.2/api/listar.php";
-    private CircularProgressIndicator progreso;
+
     private RequestQueue cola;
     private final ArrayList<Freestyler> freestylers = new ArrayList<>();
     private AdaptadorFreestylers adaptador;
@@ -53,8 +50,6 @@ public class MainActivity extends AppCompatActivity {
         adaptador = new AdaptadorFreestylers(freestylers);
         rvLista.setAdapter(adaptador);
 
-        progreso = findViewById(R.id.progreso);
-
         cola = Volley.newRequestQueue(this);
         cargarFreestylers();
     }
@@ -62,16 +57,9 @@ public class MainActivity extends AppCompatActivity {
     private void cargarFreestylers() {
         JsonArrayRequest peticion = new JsonArrayRequest(
                 Request.Method.GET, URL_LISTAR, null,
-                respuesta -> {
-                    progreso.setVisibility(View.GONE);
-                    rellenarLista(respuesta);
-                },
+                respuesta -> rellenarLista(respuesta),
                 error -> {
-                    progreso.setVisibility(View.GONE);
-                    Log.e("MainActivity", "Error de red", error);
-                    Toast.makeText(this, "No se ha podido conectar con el servidor", Toast.LENGTH_LONG).show();
                 });
-        progreso.setVisibility(View.VISIBLE);
         cola.add(peticion);
     }
 
